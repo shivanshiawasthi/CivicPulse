@@ -211,12 +211,39 @@ async def create_report(
         db.add(CitizenReport(report_id=report_id, cluster_id=cluster.id, description=normalized_description, image_urls=image_urls))
         db.commit()
         db.refresh(cluster)
-        return ReportCreated(report_id=report_id, issue=cluster, message=message)
+        return ReportCreated(report_id=report_id, issue=cluster_response(cluster, db), message=message)
     except Exception:
         db.rollback()
         for file_path in saved_files:
             file_path.unlink(missing_ok=True)
         raise
+
+
+def cluster_response(cluster: IssueCluster, db: Session) -> ClusterOut:
+    reports = db.scalars(
+        select(CitizenReport)
+        .where(CitizenReport.cluster_id == cluster.id)
+        .order_by(CitizenReport.created_at.asc())
+    ).all()
+    evidence_urls = list(dict.fromkeys(
+        url
+        for report in reports
+        for url in (report.image_urls or [])
+        if isinstance(url, str) and url
+    ))
+    return ClusterOut(
+        issue_id=cluster.issue_id,
+        category=cluster.category,
+        description=cluster.description,
+        address=cluster.address,
+        latitude=cluster.latitude,
+        longitude=cluster.longitude,
+        status=cluster.status,
+        report_count=cluster.report_count,
+        evidence_urls=evidence_urls,
+        photo_count=len(evidence_urls),
+        created_at=cluster.created_at,
+    )
 
 
 @app.get("/api/clusters", response_model=list[ClusterOut])
@@ -239,15 +266,15 @@ def list_clusters(
             | (IssueCluster.address.ilike(term))
             | (IssueCluster.description.ilike(term))
         )
-    return list(db.scalars(query).all())
+    return [cluster_response(cluster, db) for cluster in db.scalars(query).all()]
 
 
 @app.get("/api/clusters/{issue_id}", response_model=ClusterOut)
-def get_cluster(issue_id: str, db: Session = Depends(get_db)) -> IssueCluster:
+def get_cluster(issue_id: str, db: Session = Depends(get_db)) -> ClusterOut:
     cluster = db.scalar(select(IssueCluster).where(IssueCluster.issue_id == issue_id.upper()))
     if cluster is None:
         raise HTTPException(status_code=404, detail="Issue not found.")
-    return cluster
+    return cluster_response(cluster, db)
 
 
 @app.get("/api/dashboard/stats", response_model=DashboardStats)

@@ -73,6 +73,8 @@ def test_reports_cluster_and_can_be_tracked() -> None:
         with TestSession() as db:
             report = db.query(CitizenReport).filter_by(report_id=report_id).one()
             stored_image_url = report.image_urls[0]
+        assert issue_detail.json()["photo_count"] == 1
+        assert issue_detail.json()["evidence_urls"] == [stored_image_url]
         served_image = client.get(stored_image_url)
         assert served_image.status_code == 200
         assert served_image.headers["content-type"] == "image/png"

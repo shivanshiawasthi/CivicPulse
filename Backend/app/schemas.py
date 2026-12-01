@@ -14,6 +14,8 @@ class ClusterOut(BaseModel):
     longitude: float | None
     status: str
     report_count: int
+    evidence_urls: list[str] = []
+    photo_count: int = 0
     created_at: datetime
 
 

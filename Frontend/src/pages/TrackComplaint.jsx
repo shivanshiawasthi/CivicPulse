@@ -97,6 +97,36 @@ export default function TrackComplaint() {
               <div><dt>Reports</dt><dd>{selectedComplaint.report_count}</dd></div>
               <div><dt>Reported</dt><dd>{new Date(selectedComplaint.created_at).toLocaleDateString()}</dd></div>
             </dl>
+            {selectedComplaint.latitude != null && selectedComplaint.longitude != null && (
+              <section className="issue-location" aria-label="Exact issue location">
+                <div>
+                  <span>Exact coordinates</span>
+                  <strong>{Number(selectedComplaint.latitude).toFixed(6)}, {Number(selectedComplaint.longitude).toFixed(6)}</strong>
+                </div>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${selectedComplaint.latitude},${selectedComplaint.longitude}`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open in Maps
+                </a>
+              </section>
+            )}
+            {selectedComplaint.evidence_urls?.length > 0 && (
+              <section className="issue-evidence" aria-label="Reported issue photos">
+                <div className="evidence-heading">
+                  <h3>Photos</h3>
+                  <span>{selectedComplaint.photo_count} image{selectedComplaint.photo_count === 1 ? '' : 's'}</span>
+                </div>
+                <div className="evidence-grid">
+                  {selectedComplaint.evidence_urls.map((url, index) => (
+                    <a key={url} href={url} target="_blank" rel="noreferrer">
+                      <img src={url} alt={`Reported issue photo ${index + 1}`} />
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
             <div className="issue-progress">
               <div className="progress-heading"><h3>Progress</h3><span>{selectedComplaint.status}</span></div>
               <ol className="timeline" aria-label="Issue status timeline">
