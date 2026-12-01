@@ -1,12 +1,13 @@
-.footer {
+.footer:not(.app .footer) {
   text-align: center;
-  padding: 20px 24px;
-  background: #0a58ca;
-  color: white;
-  margin-top: 60px;
+  padding: 18px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.32);
+  color: var(--muted);
+  backdrop-filter: blur(20px);
 }
 
 .footer p {
-  font-size: 0.95rem;
-  opacity: 0.95;
+  margin: 0;
+  font-size: 0.82rem;
 }

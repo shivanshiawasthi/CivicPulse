@@ -1,50 +1,62 @@
 .login-page {
-  padding: 48px 24px 60px;
-  display: flex;
-  justify-content: center;
+  display: grid;
+  min-height: calc(100vh - 150px);
+  place-items: center;
+  padding: 42px 20px;
 }
 
 .login-card {
-  width: 100%;
-  max-width: 460px;
-  background: #ffffff;
-  border-radius: 24px;
-  box-shadow: 0 18px 45px rgba(13, 110, 253, 0.12);
-  padding: 36px;
-  border: 1px solid #e8f1ff;
+  width: min(460px, 100%);
+  padding: 34px;
+  border-top: 4px solid var(--green-700);
+  background: var(--surface);
+  box-shadow: 0 14px 36px rgba(38, 68, 51, 0.08);
 }
 
 .login-header {
-  text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: 26px;
 }
 
-.login-header h1 {
-  font-size: 2rem;
-  color: #0f172a;
-  margin-bottom: 8px;
+.login-header .eyebrow,
+.register-header .eyebrow {
+  margin: 0 0 9px;
 }
 
-.login-header p {
-  color: #64748b;
+.login-header h1,
+.register-header h1 {
+  margin: 0 0 9px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.login-header p:last-child,
+.register-header p:last-child {
+  color: var(--muted);
   line-height: 1.6;
 }
 
-.login-form {
+.login-form,
+.register-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 17px;
 }
 
-.form-group {
+.login-page .form-group,
+.register-page .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
-.form-group label {
-  font-weight: 600;
-  color: #12324f;
+.login-page .form-group label,
+.register-page .form-group label {
+  color: var(--ink);
+  font-size: 0.83rem;
+  font-weight: 700;
 }
 
 .input-wrapper {
@@ -53,89 +65,77 @@
 
 .input-wrapper input {
   width: 100%;
-  border: 1px solid #dbeafe;
-  border-radius: 12px;
-  padding: 12px 44px 12px 14px;
-  font-size: 0.97rem;
-  color: #0f172a;
-  background: #fbfdff;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.input-wrapper input:focus {
-  border-color: #0d6efd;
-  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+  min-height: 48px;
+  padding: 0 58px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
 }
 
 .password-toggle {
   position: absolute;
-  right: 12px;
   top: 50%;
+  right: 10px;
   transform: translateY(-50%);
+  padding: 5px;
+  border: 0;
   background: transparent;
-  border: none;
-  color: #0d6efd;
+  color: var(--green-700);
+  font-size: 0.77rem;
+  font-weight: 700;
   cursor: pointer;
-  font-weight: 600;
 }
 
-.form-options {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.95rem;
-  color: #4b6b8a;
-}
-
-.checkbox-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.form-options a {
-  color: #0d6efd;
-  text-decoration: none;
-}
-
-.login-button {
-  width: 100%;
-  background: linear-gradient(90deg, #0d6efd, #2563eb);
-  color: white;
-  border: none;
-  border-radius: 999px;
-  padding: 12px 16px;
-  font-weight: 600;
+.login-button,
+.register-button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--green-700);
+  color: #fff;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.2);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.login-button:hover {
-  transform: translateY(-2px);
+.login-button:hover,
+.register-button:hover {
+  background: var(--green-800);
 }
 
-.register-link {
+.login-button:disabled,
+.register-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.register-link,
+.login-link {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.84rem;
   text-align: center;
-  margin-top: 8px;
-  color: #4b6b8a;
 }
 
-.register-link a {
-  color: #0d6efd;
+.register-link a,
+.login-link a {
+  color: var(--green-700);
+  font-weight: 700;
   text-decoration: none;
-  font-weight: 600;
 }
 
-@media (max-width: 560px) {
-  .login-card {
-    padding: 24px;
-  }
+.account-error {
+  padding: 11px 12px;
+  border-left: 3px solid #b63d32;
+  background: #fff0ed;
+  color: #772b25;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
 
-  .form-options {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
+@media (max-width: 520px) {
+  .login-card,
+  .register-card {
+    padding: 25px 20px;
   }
 }

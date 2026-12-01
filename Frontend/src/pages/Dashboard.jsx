@@ -1,120 +1,99 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FaArrowRight } from 'react-icons/fa';
+import { getClusters, getDashboardStats } from '../lib/api';
 import './Dashboard.css';
 
-const stats = [
-  { title: 'Total Complaints', value: '128', caption: '+12% from last month' },
-  { title: 'Pending', value: '24', caption: 'Needs review' },
-  { title: 'In Progress', value: '18', caption: 'Assigned to teams' },
-  { title: 'Resolved', value: '86', caption: 'Closed successfully' },
-];
-
-const recentComplaints = [
-  { id: 'CMP-1042', category: 'Roads', location: 'Main Street', status: 'Pending', date: '2026-07-04' },
-  { id: 'CMP-1038', category: 'Waste', location: 'North Avenue', status: 'In Progress', date: '2026-07-02' },
-  { id: 'CMP-1031', category: 'Lighting', location: 'Park Road', status: 'Resolved', date: '2026-06-30' },
-  { id: 'CMP-1025', category: 'Water', location: 'River View', status: 'Pending', date: '2026-06-28' },
-];
-
-const quickActions = [
-  {
-    title: 'Report New Issue',
-    description: 'Log a new civic concern in just a few clicks.',
-    icon: '📝',
-    to: '/report',
-  },
-  {
-    title: 'Track Complaint',
-    description: 'Monitor updates and status changes in real time.',
-    icon: '📍',
-    to: '/track',
-  },
-  {
-    title: 'View Profile',
-    description: 'Review your account details and saved preferences.',
-    icon: '👤',
-    to: '/profile',
-  },
-];
+const categoryName = (category = '') => category.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 export default function Dashboard() {
+  const [stats, setStats] = useState(null);
+  const [issues, setIssues] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([getDashboardStats(), getClusters()])
+      .then(([nextStats, nextIssues]) => {
+        if (active) {
+          setStats(nextStats);
+          setIssues(nextIssues);
+        }
+      })
+      .catch(() => { if (active) setLoadError(true); })
+      .finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const statItems = [
+    { title: 'Issues recorded', value: stats?.total_issues ?? '—' },
+    { title: 'Awaiting action', value: stats?.pending ?? '—' },
+    { title: 'In progress', value: stats?.in_progress ?? '—' },
+    { title: 'Resolved', value: stats?.resolved ?? '—' },
+  ];
+
   return (
     <div className="dashboard-page">
-      <section className="dashboard-hero">
+      <header className="dashboard-heading">
         <div>
-          <div className="eyebrow">CivicPulse Dashboard</div>
-          <h1>Welcome back, Sarah!</h1>
-          <p>Stay on top of community reports, track issue progress, and help keep your city running smoothly.</p>
+          <p className="eyebrow">CivicPulse</p>
+          <h1>Overview</h1>
         </div>
-        <div className="hero-badge">Active Citizen</div>
-      </section>
+        <Link className="dashboard-action" to="/report">Report <FaArrowRight aria-hidden="true" /></Link>
+      </header>
 
-      <section className="stats-grid" aria-label="Dashboard statistics">
-        {stats.map((stat) => (
-          <article className="stat-card" key={stat.title}>
-            <div className="stat-title">{stat.title}</div>
-            <div className="stat-value">{stat.value}</div>
-            <div className="stat-caption">{stat.caption}</div>
+      <section className="stats-grid" aria-label="Issue statistics">
+        {statItems.map((stat) => (
+          <article className="stat-item" key={stat.title}>
+            <span>{stat.title}</span>
+            <strong>{isLoading ? '…' : stat.value}</strong>
           </article>
         ))}
       </section>
 
-      <section className="dashboard-section">
-        <div className="section-heading">
-          <div>
-            <h2>Quick Actions</h2>
-            <p>Jump straight into the most common tasks.</p>
-          </div>
+      <section className="dashboard-issues glass-surface">
+        <div className="dashboard-section-heading">
+          <div><p className="eyebrow">Public record</p><h2>Recent issues</h2></div>
+          <span>{stats ? `${stats.total_reports} citizen reports` : 'Live issue list'}</span>
         </div>
-
-        <div className="actions-grid">
-          {quickActions.map((action) => (
-            <Link className="action-card" key={action.title} to={action.to}>
-              <div className="action-icon" aria-hidden="true">
-                {action.icon}
-              </div>
-              <h3>{action.title}</h3>
-              <p>{action.description}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="dashboard-section">
-        <div className="section-heading">
-          <div>
-            <h2>Recent Complaints</h2>
-            <p>A quick look at the latest civic reports filed.</p>
-          </div>
-        </div>
-
-        <div className="table-wrap">
-          <table className="dashboard-table">
+        {loadError ? (
+          <div className="dashboard-empty">Issues unavailable.</div>
+        ) : issues.length ? (
+          <div className="dashboard-table-wrap">
+            <table className="dashboard-table">
             <thead>
               <tr>
-                <th>Complaint ID</th>
-                <th>Category</th>
+                <th>Issue</th>
+                <th>Type</th>
                 <th>Location</th>
+                <th>Reports</th>
                 <th>Status</th>
-                <th>Date</th>
               </tr>
             </thead>
             <tbody>
-              {recentComplaints.map((complaint) => (
-                <tr key={complaint.id}>
-                  <td>{complaint.id}</td>
-                  <td>{complaint.category}</td>
-                  <td>{complaint.location}</td>
+              {issues.map((issue) => (
+                <tr key={issue.issue_id}>
+                  <td><Link to={`/track?id=${issue.issue_id}`}>{issue.issue_id}</Link></td>
+                  <td>{categoryName(issue.category)}</td>
+                  <td>{issue.address || 'Not specified'}</td>
+                  <td>{issue.report_count}</td>
                   <td>
-                    <span className={`status-pill ${complaint.status.toLowerCase().replace(/\s+/g, '-')}`}>
-                      {complaint.status}
+                    <span className={`status-label status-${issue.status.toLowerCase().replaceAll(' ', '-')}`}>
+                      {issue.status}
                     </span>
                   </td>
-                  <td>{complaint.date}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        ) : (
+          <div className="dashboard-empty">
+            {isLoading ? 'Loading…' : 'No issues yet.'}
+            {!isLoading && <Link to="/report">Report an issue <FaArrowRight aria-hidden="true" /></Link>}
+          </div>
+        )}
       </section>
     </div>
   );

@@ -1,6 +1,8 @@
-# React + Vite
+# CivicPulse frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This React/Vite application runs separately from the FastAPI backend. Follow the repository [README](../README.md) for current setup and API details.
+
+The Vite development server proxies API and uploaded-image requests to `http://127.0.0.1:8000`.
 
 Currently, two official plugins are available:
 

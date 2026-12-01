@@ -1,5 +1,7 @@
 # CivicPulse – System Architecture
 
+> Implementation note: this document began as the long-term target design. The running prototype now uses React/Vite, FastAPI, SQLAlchemy, and SQLite, with citizen registration/login and bearer-token profile lookup. See the root README for current behavior; AI, authority, and analytics sections remain future scope.
+
 ## System Overview
 
 CivicPulse follows a modular, scalable architecture that separates responsibilities between the frontend, backend, database, AI services, and analytics layer.

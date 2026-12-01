@@ -1,83 +1,51 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { FaSearch } from 'react-icons/fa';
+import { getCluster } from '../lib/api';
 import './TrackComplaint.css';
 
-const complaints = [
-  {
-    id: 'CMP-1042',
-    category: 'Road Maintenance',
-    description: 'Potholes and damaged road markings near the main junction have been causing traffic issues for several weeks.',
-    location: 'Main Street, Downtown',
-    dateSubmitted: '2026-07-01',
-    assignedDepartment: 'Public Works Department',
-    status: 'In Progress',
-    progress: 72,
-  },
-  {
-    id: 'CMP-1038',
-    category: 'Waste Management',
-    description: 'Overflowing bins near the community market have remained unattended for several days.',
-    location: 'North Avenue',
-    dateSubmitted: '2026-06-28',
-    assignedDepartment: 'Sanitation Department',
-    status: 'Assigned',
-    progress: 45,
-  },
-  {
-    id: 'CMP-1031',
-    category: 'Street Lighting',
-    description: 'Several streetlights on Park Road are not functioning after sunset.',
-    location: 'Park Road',
-    dateSubmitted: '2026-06-24',
-    assignedDepartment: 'Electrical Department',
-    status: 'Resolved',
-    progress: 100,
-  },
-  {
-    id: 'CMP-1025',
-    category: 'Water Supply',
-    description: 'Residents reported low water pressure in the River View area.',
-    location: 'River View',
-    dateSubmitted: '2026-06-18',
-    assignedDepartment: 'Water Utility',
-    status: 'Under Review',
-    progress: 20,
-  },
-  {
-    id: 'CMP-1019',
-    category: 'Public Safety',
-    description: 'Broken traffic sign at the school entrance needs replacement.',
-    location: 'School Lane',
-    dateSubmitted: '2026-06-10',
-    assignedDepartment: 'Traffic Department',
-    status: 'Submitted',
-    progress: 10,
-  },
-];
-
-const statusOrder = ['Submitted', 'Under Review', 'Assigned', 'In Progress', 'Resolved'];
+const statusOrder = ['Pending', 'Assigned', 'In Progress', 'Resolved', 'Closed'];
+const formatCategory = (category = '') => category.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 export default function TrackComplaint() {
-  const [searchTerm, setSearchTerm] = useState('CMP-1042');
-  const [selectedComplaint, setSelectedComplaint] = useState(complaints[0]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const issueId = searchParams.get('id') || '';
+  const [searchTerm, setSearchTerm] = useState(issueId);
+  const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [isLoading, setIsLoading] = useState(Boolean(issueId));
+  const [lookupVersion, setLookupVersion] = useState(0);
 
-  const handleSearch = () => {
+  useEffect(() => {
+    if (!issueId) return undefined;
+
+    let active = true;
+    getCluster(issueId)
+      .then((issue) => { if (active) setSelectedComplaint(issue); })
+      .catch((error) => {
+        if (active) {
+          setSelectedComplaint(null);
+          setErrorMessage(error.message === 'Issue not found.' ? 'No issue matches that number.' : error.message);
+        }
+      })
+      .finally(() => { if (active) setIsLoading(false); });
+      return () => { active = false; };
+      }, [issueId, lookupVersion]);
+
+  const handleSearch = (event) => {
+    event.preventDefault();
     const normalizedSearch = searchTerm.trim().toUpperCase();
-    const foundComplaint = complaints.find((complaint) => complaint.id.toUpperCase() === normalizedSearch);
-
-    if (foundComplaint) {
-      setSelectedComplaint(foundComplaint);
+    if (normalizedSearch) {
       setErrorMessage('');
-      return;
+      setIsLoading(true);
+      setSearchParams({ id: normalizedSearch });
+      if (normalizedSearch === issueId) setLookupVersion((version) => version + 1);
     }
-
-    setSelectedComplaint(null);
-    setErrorMessage('Complaint not found.');
   };
 
   const timelineSteps = statusOrder.map((status, index) => {
     const isActive = selectedComplaint?.status === status;
-    const isCompleted = statusOrder.indexOf(selectedComplaint?.status || 'Submitted') > index;
+    const isCompleted = statusOrder.indexOf(selectedComplaint?.status || 'Pending') > index;
 
     return {
       label: status,
@@ -87,76 +55,69 @@ export default function TrackComplaint() {
 
   return (
     <div className="track-page">
-      <section className="track-hero">
-        <h1>Track Your Complaint</h1>
-        <p>Search for a submitted report and follow its progress from submission to resolution.</p>
-      </section>
+      <header className="page-heading track-heading">
+        <p className="eyebrow">Issues</p>
+        <h1>Track an issue.</h1>
+        <p>Enter an issue ID.</p>
+      </header>
 
-      <section className="search-card">
+      <section className="track-search glass-surface">
         <div className="search-row">
           <input
             type="text"
-            placeholder="Enter Complaint ID"
+            aria-label="Issue number"
+            placeholder="Issue ID"
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
           />
-          <button className="search-btn" type="button" onClick={handleSearch}>
-            Search
-          </button>
+          <form onSubmit={handleSearch}>
+            <button className="search-btn" type="submit" disabled={!searchTerm.trim() || isLoading}>
+              <FaSearch aria-hidden="true" /> {isLoading ? 'Searching' : 'Find issue'}
+            </button>
+          </form>
         </div>
-        {errorMessage ? <div className="error-message">{errorMessage}</div> : null}
+        {errorMessage && <div className="track-error" role="alert">{errorMessage}</div>}
       </section>
 
-      {selectedComplaint ? (
+      {selectedComplaint && selectedComplaint.issue_id === issueId ? (
         <>
-          <section className="details-card">
-            <div className="details-grid">
-              <div className="detail-item">
-                <div className="detail-label">Complaint ID</div>
-                <div className="detail-value">{selectedComplaint.id}</div>
+          <section className="tracked-issue glass-surface">
+            <div className="tracked-issue-top">
+              <div>
+                <p className="eyebrow">{formatCategory(selectedComplaint.category)}</p>
+                <h2>{selectedComplaint.issue_id}</h2>
               </div>
-              <div className="detail-item">
-                <div className="detail-label">Issue Category</div>
-                <div className="detail-value">{selectedComplaint.category}</div>
-              </div>
-              <div className="detail-item">
-                <div className="detail-label">Description</div>
-                <div className="detail-value">{selectedComplaint.description}</div>
-              </div>
-              <div className="detail-item">
-                <div className="detail-label">Location</div>
-                <div className="detail-value">{selectedComplaint.location}</div>
-              </div>
-              <div className="detail-item">
-                <div className="detail-label">Date Submitted</div>
-                <div className="detail-value">{selectedComplaint.dateSubmitted}</div>
-              </div>
-              <div className="detail-item">
-                <div className="detail-label">Assigned Department</div>
-                <div className="detail-value">{selectedComplaint.assignedDepartment}</div>
-              </div>
+              <span className={`status-label status-${selectedComplaint.status.toLowerCase().replaceAll(' ', '-')}`}>
+                {selectedComplaint.status}
+              </span>
             </div>
-          </section>
-
-          <section className="timeline-card">
-            <h2>Complaint Status</h2>
-            <div className="timeline" aria-label="Complaint status timeline">
-              {timelineSteps.map((step) => (
-                <div key={step.label} className={`timeline-step ${step.state === 'active' ? 'active' : ''}`}>
-                  <strong>{step.label}</strong>
-                  <span>{step.state === 'active' ? 'Current' : step.state === 'done' ? 'Completed' : 'Upcoming'}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="progress-wrap">
-              <div className="progress-bar" aria-label="Progress bar">
-                <div className="progress-fill" style={{ width: `${selectedComplaint.progress}%` }} />
-              </div>
-              <div className="progress-text">{selectedComplaint.progress}% complete</div>
+            <p className="tracked-description">{selectedComplaint.description}</p>
+            <dl className="issue-meta">
+              <div><dt>Location</dt><dd>{selectedComplaint.address || 'Location not provided'}</dd></div>
+              <div><dt>Reports</dt><dd>{selectedComplaint.report_count}</dd></div>
+              <div><dt>Reported</dt><dd>{new Date(selectedComplaint.created_at).toLocaleDateString()}</dd></div>
+            </dl>
+            <div className="issue-progress">
+              <div className="progress-heading"><h3>Progress</h3><span>{selectedComplaint.status}</span></div>
+              <ol className="timeline" aria-label="Issue status timeline">
+                {timelineSteps.map((step) => (
+                  <li key={step.label} className={`timeline-step ${step.state}`}>
+                    <span className="timeline-dot" aria-hidden="true" />
+                    <strong>{step.label}</strong>
+                    <span className="timeline-state">{step.state === 'active' ? 'Current' : step.state === 'done' ? 'Complete' : 'Upcoming'}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
           </section>
         </>
+      ) : !errorMessage && !isLoading ? (
+        <section className="track-empty glass-surface">
+          <span className="track-empty-number">01</span>
+          <div>
+            <h2>Search by issue ID.</h2>
+          </div>
+        </section>
       ) : null}
     </div>
   );

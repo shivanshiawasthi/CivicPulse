@@ -1,23 +1,48 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { apiRequest, saveAccessToken } from '../lib/api';
 import './Login.css';
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
+
+  const submitLogin = async (event) => {
+    event.preventDefault();
+    setErrorMessage('');
+    setIsSubmitting(true);
+    try {
+      const session = await apiRequest('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      saveAccessToken(session.access_token);
+      navigate('/profile');
+    } catch (error) {
+      setErrorMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="login-page">
       <div className="login-card">
         <div className="login-header">
-          <h1>Welcome Back</h1>
-          <p>Sign in to continue managing civic reports with CivicPulse.</p>
+          <p className="eyebrow">Account</p>
+          <h1>Sign in</h1>
         </div>
 
-        <form className="login-form">
+        <form className="login-form" onSubmit={submitLogin}>
           <div className="form-group">
-            <label htmlFor="email">Email Address</label>
+            <label htmlFor="email">Email</label>
             <div className="input-wrapper">
-              <input id="email" type="email" placeholder="you@example.com" />
+              <input id="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
             </div>
           </div>
 
@@ -28,6 +53,10 @@ export default function Login() {
                 id="password"
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Enter your password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
               />
               <button
                 type="button"
@@ -39,20 +68,13 @@ export default function Login() {
             </div>
           </div>
 
-          <div className="form-options">
-            <label className="checkbox-group">
-              <input type="checkbox" />
-              <span>Remember Me</span>
-            </label>
-            <a href="#">Forgot Password?</a>
-          </div>
-
-          <button type="submit" className="login-button">
-            Login
+          {errorMessage && <div className="account-error" role="alert">{errorMessage}</div>}
+          <button type="submit" className="login-button" disabled={isSubmitting}>
+            {isSubmitting ? 'Signing in…' : 'Sign in'}
           </button>
 
           <div className="register-link">
-            Don&apos;t have an account? <Link to="/register">Register</Link>
+            New to CivicPulse? <Link to="/register">Create an account</Link>
           </div>
         </form>
       </div>

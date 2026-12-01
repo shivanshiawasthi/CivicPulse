@@ -1,5 +1,7 @@
 # CivicPulse – API Design
 
+> Implementation note: this document contains the original target contract. Citizen register/login/profile and report/issue/dashboard routes are now implemented in FastAPI; the root README lists the active contract. Notifications and authority status updates are still future work.
+
 ## Overview
 
 The CivicPulse API acts as the communication layer between the frontend, backend, and future AI services.

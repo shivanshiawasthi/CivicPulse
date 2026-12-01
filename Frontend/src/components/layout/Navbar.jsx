@@ -4,7 +4,10 @@ import './Navbar.css';
 export default function Navbar({ routes }) {
   return (
     <nav className="navbar">
-      <div className="logo">CivicPulse</div>
+      <div className="brand">
+        <span className="brand-mark" aria-hidden="true">C</span>
+        <span>Civic<span>Pulse</span></span>
+      </div>
 
       <div className="nav-links">
         {routes.map((route) => (

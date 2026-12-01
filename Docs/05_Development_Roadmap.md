@@ -1,5 +1,7 @@
 # CivicPulse – Development Roadmap
 
+> Current implementation status: citizen report, tracking, overview, registration, login, and profile lookup are connected to a FastAPI/SQLite prototype. The unchecked Node/Mongo setup steps below are historical planning notes; remaining work includes authority updates, status history, notifications, and production hardening.
+
 ## Project Progress
 
 ### Phase 1 – Planning & Documentation ✅
@@ -15,32 +17,31 @@
 
 ### Backend Setup
 
-- [ ] Initialize Node.js Backend
-- [ ] Install Dependencies
-- [ ] Configure Express Server
-- [ ] Configure Environment Variables
-- [ ] Connect MongoDB
+- [x] Initialize Python FastAPI backend
+- [x] Install dependencies and configure local settings
+- [x] Configure API server
+- [x] Persist data with SQLite
 
 ---
 
 ### Authentication Module
 
-- [ ] User Model
-- [ ] Register API
-- [ ] Login API
-- [ ] Password Encryption
-- [ ] JWT Authentication
+- [x] Citizen user model
+- [x] Register API
+- [x] Login API
+- [x] Argon2 password hashing
+- [x] Signed bearer tokens and current-user endpoint
 
 ---
 
 ### Citizen Report Module
 
-- [ ] CitizenReport Model
-- [ ] Image Upload
-- [ ] Context Images
-- [ ] GPS Capture
-- [ ] Voice/Text Description
-- [ ] Create Report API
+- [x] Citizen report and issue models
+- [x] Image uploads (up to three)
+- [ ] Voice-to-text description
+- [x] Optional GPS capture
+- [x] Text description
+- [x] Create Report API
 
 ---
 
@@ -71,12 +72,12 @@
 
 ## Phase 3 – Frontend Integration
 
-- [ ] Connect Login
-- [ ] Connect Register
-- [ ] Connect Report Form
-- [ ] Upload Images
-- [ ] Capture GPS
-- [ ] Display Dashboard
+- [x] Connect Login
+- [x] Connect Register
+- [x] Connect Report Form
+- [x] Upload Images
+- [x] Capture GPS
+- [x] Display API-backed Dashboard
 
 ---
 
@@ -112,10 +113,4 @@
 
 ## Project Status
 
-Current Phase:
-
-➡️ Backend Development
-
-Overall Progress:
-
-████░░░░░░ 20%
+Citizen reporting, issue tracking, account access, and the community overview are implemented as a local MVP. Next focus: authority assignment/status updates, status history, notifications, and deployment hardening.

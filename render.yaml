@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: civicpulse
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    preDeployCommand: python -m alembic upgrade head
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: CIVICPULSE_DATABASE_URL
+        fromDatabase:
+          name: civicpulse-db
+          property: connectionString
+      - key: CIVICPULSE_SECRET_KEY
+        generateValue: true
+      - key: CIVICPULSE_UPLOAD_DIR
+        value: /var/data/uploads
+    disk:
+      name: civicpulse-uploads
+      mountPath: /var/data
+      sizeGB: 2
+
+databases:
+  - name: civicpulse-db
+    plan: basic-256mb
+    databaseName: civicpulse
+    user: civicpulse
