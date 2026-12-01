@@ -37,8 +37,10 @@ MAX_CLUSTER_CANDIDATES = 500
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    if not IS_PRODUCTION:
+    try:
         Base.metadata.create_all(bind=engine)
+    except Exception as error:
+        raise RuntimeError("Database is reachable but CivicPulse tables could not be created.") from error
     yield
 
 
